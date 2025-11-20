@@ -7,28 +7,8 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - ./fluent-bit.conf:/fluent-bit/etc/fluent-bit.conf:ro
       - ./parsers.conf:/fluent-bit/etc/parsers.conf:ro
-      # Persistent storage for buffering
-      # - fluent-bit-storage:/var/log/flb-storage
-      # - fluent-bit-db:/var/log
-      # SSL certificates (when ready)
-      # - ./certs:/certs:ro
-    environment:
-      - ELK_HOST=${ELK_HOST:-localhost}
-      - ELK_PORT=${ELK_PORT:-9200}
-      - SERVER_NAME=${SERVER_NAME:-localhost}
-      - ENVIRONMENT=${ENVIRONMENT:-dev}
-      # - ES_USER=${ES_USER}
-      # - ES_PASSWORD=${ES_PASSWORD}
+    env_file:
+      - .env
+    network_mode: host
     restart: unless-stopped
-    networks:
-      - logging-network
-
-networks:
-  logging-network:
-    driver: bridge
-
-# volumes:
-#   fluent-bit-storage:
-#     driver: local
-#   fluent-bit-db:
-#     driver: local
+  

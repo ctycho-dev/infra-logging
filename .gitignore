@@ -1,0 +1,31 @@
+# Environment variables (contains secrets)
+.env
+
+# Fluent Bit runtime files
+/var/log/flb-storage/
+/var/log/flb_docker.db
+/var/log/flb_docker.db-*
+
+# Docker Compose overrides (if you have local customizations)
+docker-compose.override.yml
+
+# Log files
+*.log
+logs/
+
+# Fluent Bit buffer files
+*.buf
+*.db
+*.db-shm
+*.db-wal
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

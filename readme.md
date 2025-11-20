@@ -1,42 +1,67 @@
 # Infrastructure Logging with Fluent Bit
 
-Lightweight log aggregation for Docker containers using Fluent Bit.
+Ship Docker logs to Elasticsearch over HTTPS.
 
-## What This Does
+## Quick Setup
 
-Fluent Bit reads logs from your Docker containers and ships them to Elasticsearch (or other destinations). Your applications don't need to know about Fluent Bit - they just write to stdout as usual.
+```bash
+# 1. Configure
+cp .env.example .env
+nano .env  # Add your credentials
 
-## Quick Start
+# 2. Create directories
+sudo mkdir -p /var/log/flb-storage/
+sudo chown $(whoami):$(whoami) /var/log/flb-storage/
 
-**1. Start your application:**
-cd /path/to/your-app
+# 3. Test Elasticsearch connection
+curl -u "elastic:password" https://elk.nounsintern.wtf:9200/_cluster/health
+
+# 4. Start
 docker-compose up -d
 
-**2. Start Fluent Bit:**
-cd /path/to/infra-logging
-cp .env.example .env
-docker-compose up
+# 5. Check logs
+docker-compose logs -f fluent-bit
+```
 
-**3. Make requests to your app - watch logs appear in real-time**
+## Environment Variables
 
-## How It Works
+```bash
+ELK_HOST=elk.nounsintern.wtf
+ELK_PORT=9200
+ES_USER=elastic
+ES_PASSWORD=your_password
+SERVER_NAME=vps1-app
+ENVIRONMENT=production
+```
 
-### Fluent Bit reads from Docker's log files
-Docker writes container logs to /var/lib/docker/containers/. Fluent Bit tails these files.
+## Architecture
 
-### Parses nested JSON
-Your app logs JSON → Docker wraps it in more JSON → Fluent Bit extracts both layers.
-
-### Filters by application
-Only logs with "name": "app.*" are kept (your FastAPI logs). Postgres, Redis, etc. are ignored.
+```
+App → Docker logs → Fluent Bit → HTTPS/TLS → Elasticsearch
+```
 
 ## Troubleshooting
 
 **No logs appearing?**
-- Check Fluent Bit is running: docker ps | grep fluent-bit
-- View Fluent Bit logs: docker-compose logs -f fluent-bit
+```bash
+docker-compose logs -f fluent-bit
+```
 
-## Resources
+**Test Elasticsearch:**
+```bash
+curl -u elastic:pass https://elk.nounsintern.wtf:9200/
+```
 
-- Fluent Bit Docs: https://docs.fluentbit.io/
-- Docker Logging: https://docs.docker.com/config/containers/logging/
+**Common errors:**
+- `unexpected EOF` - Elasticsearch HTTPS not configured
+- `HTTP status=401` - Wrong password in `.env`
+- `connection failed` - Check DNS: `dig elk.nounsintern.wtf`
+
+## What Gets Logged
+
+- `request_id` - Trace requests
+- `user_email` - User activity
+- `latency_s` - Performance metrics
+- `levelname` - ERROR/INFO/DEBUG
+- `server_name` - Which VPS
+- `environment` - prod/staging/dev
